@@ -1,0 +1,12 @@
+
+config queue 'eth1'
+	option enabled '1'
+	option interface 'eth1'
+	option download '45000'
+	option upload '9000'
+	option qdisc 'cake'
+	option script 'piece_of_cake.qos'
+	option linklayer 'ethernet'
+	option overhead '22'
+	option debug_logging '0'
+	option verbosity '5'
