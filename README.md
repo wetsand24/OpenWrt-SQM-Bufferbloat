@@ -44,9 +44,25 @@ apk update && apk add luci-app-sqm     # OpenWrt 25.12+
 | Queue Discipline | Queueing discipline | `cake` | |
 | Queue Discipline | Queue setup script | `piece_of_cake.qos` | |
 | Link Layer Adaptation | Which link layer | Ethernet with overhead | |
-| Link Layer Adaptation | Per Packet Overhead (bytes) | `22` (cable / DOCSIS) | fiber, DSL: see the OpenWrt SQM guide |
+| Link Layer Adaptation | Per Packet Overhead (bytes) | `22` (cable / DOCSIS, [why](#why-22-bytes-of-overhead)) | fiber, DSL: see the OpenWrt SQM guide |
 
 The same thing as `/etc/config/sqm` is in [sqm](sqm).
+
+### Why 22 bytes of overhead
+
+The shaper has to know how big each packet really is on the line, not just the IP packet. A cable (DOCSIS) modem adds 18 bytes to every packet:
+
+| Part | Bytes |
+|---|---|
+| Destination MAC address | 6 |
+| Source MAC address | 6 |
+| EtherType | 2 |
+| Checksum (FCS) | 4 |
+| **DOCSIS total** | **18** |
+| Possible VLAN tag from your provider | +4 |
+| **What I set** | **22** |
+
+OpenWrt's SQM guide recommends 18 + 4 = 22 for cable. Setting it a few bytes too high only costs a tiny bit of speed; setting it too low lets bufferbloat come back when the line is full of small packets (games, calls). Fiber, DSL and VDSL use different numbers: see the overhead section in [OpenWrt's SQM Details](https://openwrt.org/docs/guide-user/network/traffic-shaping/sqm-details).
 
 ## If it didn't help
 
@@ -54,4 +70,4 @@ The same thing as `/etc/config/sqm` is in [sqm](sqm).
 - Lost a lot more than 10% of your speed: the router CPU may be too weak for your plan.
 - High ping even when idle: that is not bufferbloat (Wi-Fi, or your provider's route).
 
-Links: Waveform test https://www.waveform.com/tools/bufferbloat · OpenWrt SQM guide https://openwrt.org/docs/guide-user/network/traffic-shaping/sqm
+Links: Waveform test https://www.waveform.com/tools/bufferbloat · OpenWrt SQM guide https://openwrt.org/docs/guide-user/network/traffic-shaping/sqm-details
